@@ -18,6 +18,12 @@ global:
   podSecurityContext: {}
 
   openshift:
+    # Cluster apps domain (e.g. apps.ocp.example.com) used to build each
+    # Route-exposed service's MCP remote URL for MLflow's MCP Server Registry
+    # (templates/_helpers.tpl "adc.mcp.remoteUrl"). Leave empty to look it up
+    # from the cluster at install time -- but Argo CD renders with
+    # `helm template`, where that lookup returns nothing, so it's set here.
+    appsDomain: "apps.ocp.home.glroland.com"
     # Creates route.openshift.io/v1 Route objects for components with
     # route.enabled: true below. Disable if deploying to plain Kubernetes.
     routes:

@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && pip install --no-cache-dir --extra-index-url https://pypi.org/simple -r requirements-pypi.txt
 
 COPY src ./src
-COPY prompts.json ./
+COPY prompts.json server.json ./
 # The 3 vision-ml-trained SKU inference checkpoints (localizer.pt,
 # orientation.pt, ocr.pt) - baked into the image so POST /infer never
 # depends on a volume mount or a separate model-serving step.

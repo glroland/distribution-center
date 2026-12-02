@@ -41,6 +41,8 @@ spec:
               value: "0.0.0.0"
             - name: PORT
               value: {{ .Values.global.supervisorApi.port | quote }}
+            - name: MCP_REMOTE_URLS
+              value: {{ include "adc.mcp.remoteUrl" (dict "root" $ "serviceName" (include "adc.supervisorApi.serviceName" .) "port" .Values.global.supervisorApi.port "routeEnabled" .Values.route.enabled) | quote }}
             {{- include "adc.mlflow.envVars" $ | nindent 12 }}
           readinessProbe:
             httpGet:

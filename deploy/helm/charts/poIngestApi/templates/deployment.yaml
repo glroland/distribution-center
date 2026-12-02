@@ -43,6 +43,8 @@ spec:
               value: {{ .Values.global.poIngestApi.port | quote }}
             - name: TORCHDYNAMO_DISABLE
               value: "1"
+            - name: MCP_REMOTE_URLS
+              value: {{ include "adc.mcp.remoteUrl" (dict "root" $ "serviceName" (include "adc.poIngestApi.serviceName" .) "port" .Values.global.poIngestApi.port "routeEnabled" .Values.route.enabled) | quote }}
             {{- include "adc.mlflow.envVars" $ | nindent 12 }}
           readinessProbe:
             httpGet:

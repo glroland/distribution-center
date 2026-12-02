@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     MCP_AUTODISCOVERY_ENABLED: bool = True
     MCP_AUTODISCOVERY_STARTUP_DELAY_SECONDS: float = 2.0
     MCP_SERVER_JSON_PATH: str | None = None
+    # Comma-separated MCP endpoint URL(s) published as server.json's remotes[]
+    # (and MLflow access endpoints) -- set per deployment by the Helm chart.
+    MCP_REMOTE_URLS: str | None = None
 
     # Where get_item_photo (src/mcp_server.py) fetches a picked SKU's shelf
     # sticker photo from, to hand to label-api's own infer_sku tool for

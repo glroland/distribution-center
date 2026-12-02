@@ -8,18 +8,5 @@
     "url": "https://github.com/glroland/distribution-center",
     "source": "github",
     "subfolder": "local-wms-api"
-  },
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "http://adc-wms-api.distribution-center.svc.cluster.local:8001/mcp"
-    }
-  ],
-  "_meta": {
-    "com.glroland.distribution-center/deployment": {
-      "namespace": "distribution-center",
-      "externalRoute": false,
-      "note": "No OpenShift Route is deployed for this service -- it is intentionally cluster-internal, reachable only from other pods in the distribution-center namespace. URL above is the in-cluster Service DNS name, not a Route."
-    }
   }
 }

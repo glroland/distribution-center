@@ -8,18 +8,5 @@
     "url": "https://github.com/glroland/distribution-center",
     "source": "github",
     "subfolder": "po-ingest-api"
-  },
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://adc-po-ingest-api-distribution-center.apps.ocp.home.glroland.com/mcp"
-    }
-  ],
-  "_meta": {
-    "com.glroland.distribution-center/deployment": {
-      "namespace": "distribution-center",
-      "externalRoute": true,
-      "route": "adc-po-ingest-api"
-    }
   }
 }

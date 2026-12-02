@@ -181,3 +181,42 @@ Renders nothing when global.mlflow.enabled is false.
 {{- end }}
 {{- end }}
 {{- end -}}
+
+{{/*
+URL a service publishes as its MCP remote in MLflow's MCP Server Registry,
+rendered into its MCP_REMOTE_URLS env var (see each service's
+src/mcp_registration.py). Computed here rather than checked into the
+service's server.json so the registry entry always matches the cluster and
+namespace this release actually landed in.
+
+With a Route (global.openshift.routes.enabled and the subchart's own
+route.enabled): the Route's default OpenShift host,
+<route-name>-<namespace>.<apps domain>. The apps domain comes from
+global.openshift.appsDomain, or else is looked up from the cluster's
+config.openshift.io/v1 Ingress "cluster" -- a lookup returns nothing under
+`helm template`/--dry-run or without read access to that resource, in which
+case this falls back to the in-cluster URL below; set appsDomain then.
+Without a Route: the Service's in-cluster DNS name.
+
+Usage:
+  include "adc.mcp.remoteUrl" (dict "root" $ "serviceName" $svcName "port" <port> "routeEnabled" <bool>)
+*/}}
+{{- define "adc.mcp.remoteUrl" -}}
+{{- $root := .root -}}
+{{- $routes := $root.Values.global.openshift.routes -}}
+{{- $domain := "" -}}
+{{- if and $routes.enabled .routeEnabled -}}
+{{- $domain = $root.Values.global.openshift.appsDomain | default "" -}}
+{{- if not $domain -}}
+{{- $ingress := lookup "config.openshift.io/v1" "Ingress" "" "cluster" -}}
+{{- if $ingress -}}
+{{- $domain = $ingress.spec.appsDomain | default $ingress.spec.domain | default "" -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- if $domain -}}
+{{ ternary "https" "http" (not (empty $routes.tls.termination)) }}://{{ .serviceName }}-{{ $root.Release.Namespace }}.{{ $domain }}/mcp
+{{- else -}}
+http://{{ .serviceName }}.{{ $root.Release.Namespace }}.svc.cluster.local:{{ .port }}/mcp
+{{- end -}}
+{{- end -}}

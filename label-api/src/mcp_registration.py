@@ -37,7 +37,12 @@ has tracing on but doesn't want registry writes.
 The server.json payload is read from this service's own server.json (sibling
 of src/, see settings.MCP_SERVER_JSON_PATH) rather than duplicated as
 hardcoded name/version strings, so the registry entry can never drift from
-what's actually published there.
+what's actually published there. That file deliberately has no remotes[]:
+where this service is reachable depends on the cluster/namespace it's
+deployed into, so remotes[] is filled in at runtime from
+settings.MCP_REMOTE_URLS, which the Helm chart computes per deployment (see
+deploy/helm/templates/_helpers.tpl "adc.mcp.remoteUrl"). Unset (e.g. local
+dev) means the version is registered with no remotes/access endpoints.
 
 configure_mcp_registration() is awaited from app.py's lifespan; it fires
 the registry calls as a background task, after a short configurable delay,
@@ -78,6 +83,14 @@ def _server_json_path() -> Path:
         return _DEFAULT_SERVER_JSON_PATH
     path = Path(configured)
     return path if path.is_absolute() else _SERVICE_ROOT / path
+
+
+def _load_server_json() -> dict:
+    server_json = json.loads(_server_json_path().read_text())
+    remote_urls = [url.strip() for url in (settings.MCP_REMOTE_URLS or "").split(",") if url.strip()]
+    if remote_urls:
+        server_json["remotes"] = [{"type": "streamable-http", "url": url} for url in remote_urls]
+    return server_json
 
 
 def _source_url(server_json: dict) -> str | None:
@@ -152,7 +165,7 @@ def _ensure_access_endpoints(name: str, version: str, server_json: dict) -> None
 def _register_and_refresh(tools: list[MCPTool]) -> None:
     import mlflow.genai  # deferred: keeps a cold import cheap when unused, same as prompts.py
 
-    server_json = json.loads(_server_json_path().read_text())
+    server_json = _load_server_json()
     name = server_json["name"]
     version = server_json["version"]
 

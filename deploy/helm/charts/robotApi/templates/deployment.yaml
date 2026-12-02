@@ -60,6 +60,8 @@ spec:
               value: {{ .Values.carryCapacity | quote }}
             - name: LABEL_API_URL
               value: http://{{ $labelApiSvc }}:{{ .Values.global.labelApi.port }}
+            - name: MCP_REMOTE_URLS
+              value: {{ include "adc.mcp.remoteUrl" (dict "root" $ "serviceName" $svcName "port" .Values.global.robotApi.port "routeEnabled" false) | quote }}
             {{- include "adc.mlflow.envVars" . | nindent 12 }}
           volumeMounts:
             - name: shelves-data

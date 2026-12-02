@@ -49,6 +49,8 @@ spec:
               value: {{ .Values.locationName | quote }}
             - name: INVENTORY_CSV_PATH
               value: data/inventory.csv
+            - name: MCP_REMOTE_URLS
+              value: {{ include "adc.mcp.remoteUrl" (dict "root" $ "serviceName" $svcName "port" .Values.global.wmsApi.port "routeEnabled" false) | quote }}
             {{- include "adc.mlflow.envVars" . | nindent 12 }}
           volumeMounts:
             - name: inventory-data

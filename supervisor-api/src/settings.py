@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     MCP_AUTODISCOVERY_ENABLED: bool = True
     MCP_AUTODISCOVERY_STARTUP_DELAY_SECONDS: float = 2.0
     MCP_SERVER_JSON_PATH: str | None = None
+    # Comma-separated MCP endpoint URL(s) published as server.json's remotes[]
+    # (and MLflow access endpoints) -- set per deployment by the Helm chart.
+    MCP_REMOTE_URLS: str | None = None
 
 
 settings = Settings()
