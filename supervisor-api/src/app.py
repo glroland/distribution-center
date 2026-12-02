@@ -37,7 +37,7 @@ mcp_app = mcp_server.streamable_http_app(
 async def lifespan(app: FastAPI):
     async with AsyncExitStack() as stack:
         await stack.enter_async_context(mcp_app.router.lifespan_context(mcp_app))
-        await configure_mcp_registration()
+        await configure_mcp_registration(mcp_server)
         yield
 
 
