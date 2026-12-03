@@ -107,6 +107,13 @@ global:
       - default
       - pipeline-runner-dspa
     integrationClusterRole: mlflow-operator-mlflow-integration
+    # Service accounts allowed to *write* to MLflow's MCP Server Registry
+    # (each MCP service's src/mcp_registration.py registers itself and
+    # refreshes its tools on startup). integrationClusterRole above only
+    # grants get/list on mcpservers, so registration fails with
+    # PERMISSION_DENIED without this. See templates/mlflow-mcp-registry-role.yaml.
+    mcpRegistryServiceAccounts:
+      - default
 
 # ---------------------------------------------------------------------------
 # Global (cluster-shared) services. Each is its own subchart under charts/.

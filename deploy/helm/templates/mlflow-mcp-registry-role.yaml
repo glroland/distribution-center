@@ -1,0 +1,52 @@
+{{- /*
+Write access to MLflow's MCP Server Registry for the services that register
+themselves there (src/mcp_registration.py in each MCP service).
+
+RHOAI's MLflow authorizes requests with Kubernetes SubjectAccessReviews
+against the mlflow.kubeflow.org API group (mlflow_kubernetes_plugins.auth).
+For /api/3.0/mlflow/mcp-servers it checks:
+  - POST /mcp-servers                                   -> create mcpservers
+  - POST /mcp-servers/<name>/versions, PATCH a version,
+    POST /mcp-servers/<name>/endpoints (access endpoints) -> update mcpservers
+  - GET  ...                                            -> get/list mcpservers
+The stock integrationClusterRole (mlflow-operator-mlflow-integration) only
+grants get/list, so registration and tool refresh fail with
+PERMISSION_DENIED. This Role adds create/update in this namespace only.
+*/ -}}
+{{- if and .Values.global.mlflow.enabled .Values.global.mlflow.mcpRegistryServiceAccounts }}
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "adc.fullname" . }}-mlflow-mcp-registry
+  labels:
+    {{- include "adc.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mlflow-mcp-registry
+rules:
+  - apiGroups:
+      - mlflow.kubeflow.org
+    resources:
+      - mcpservers
+    verbs:
+      - get
+      - list
+      - create
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "adc.fullname" . }}-mlflow-mcp-registry
+  labels:
+    {{- include "adc.commonLabels" . | nindent 4 }}
+    app.kubernetes.io/component: mlflow-mcp-registry
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "adc.fullname" . }}-mlflow-mcp-registry
+subjects:
+  {{- range .Values.global.mlflow.mcpRegistryServiceAccounts }}
+  - kind: ServiceAccount
+    name: {{ . }}
+    namespace: {{ $.Release.Namespace }}
+  {{- end }}
+{{- end }}
